@@ -280,13 +280,11 @@ Possible future enhancements include:
 - Pagination and sorting.
 - Logging and monitoring.
 
-
+---
 
 **Boula William Reyad**
 
 Full-Stack Developer | C# | ASP.NET Core | React
-
----
 
 **Project:** Library Management System  
 **Technology:** ASP.NET Core Web API, C#, Entity Framework Core, SQL Server  
