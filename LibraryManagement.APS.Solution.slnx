@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="LibraryManagement.APS/LibraryManagement.APS.csproj" />
+  <Project Path="LibraryManagement.Business/LibraryManagement.Business.csproj" />
+  <Project Path="LibraryManagement.Data/LibraryManagement.Data.csproj" />
+  <Project Path="LibraryManagement.Tests/LibraryManagement.Tests.csproj" Id="2fb0cb70-5e92-43c5-a661-349bd92910e6" />
+</Solution>
