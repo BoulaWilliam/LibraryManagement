@@ -280,7 +280,7 @@ Possible future enhancements include:
 - Pagination and sorting.
 - Logging and monitoring.
 
-## 14. Author
+
 
 **Boula William Reyad**
 
