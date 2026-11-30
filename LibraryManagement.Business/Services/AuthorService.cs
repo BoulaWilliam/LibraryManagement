@@ -44,7 +44,7 @@ namespace LibraryManagement.Business.Services
             var author = await _context.Authors.FindAsync(id);
 
             if (author == null)
-                throw new Exception("Author not found.");
+                throw new KeyNotFoundException("Author not found.");
 
             author.Update(name, biography);
 
@@ -56,13 +56,13 @@ namespace LibraryManagement.Business.Services
             var author = await _context.Authors.FindAsync(id);
 
             if (author == null)
-                throw new Exception("Author not found.");
+                throw new KeyNotFoundException("Author not found.");
 
             bool hasBooks = await _context.Books
                 .AnyAsync(b => b.AuthorId == id);
 
             if (hasBooks)
-                throw new Exception(
+                throw new InvalidOperationException(
                     "Cannot delete an author who has associated books.");
 
             _context.Authors.Remove(author);

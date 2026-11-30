@@ -1,4 +1,5 @@
-﻿namespace LibraryManagement.Data.Entities
+﻿
+namespace LibraryManagement.Data.Entities
 {
     public class Borrowing
     {
@@ -18,8 +19,13 @@
 
         public Borrowing(int bookId, DateTime borrowDate, DateTime dueDate)
         {
+            if (bookId <= 0)
+                throw new ArgumentOutOfRangeException(
+                    nameof(bookId),
+                    "Book ID must be greater than zero.");
+
             if (dueDate <= borrowDate)
-                throw new Exception(
+                throw new ArgumentException(
                     "Due date must be after borrow date.");
 
             BookId = bookId;
@@ -30,11 +36,11 @@
         public void ReturnBook(DateTime returnDate)
         {
             if (ReturnDate.HasValue)
-                throw new Exception(
+                throw new InvalidOperationException(
                     "This book has already been returned.");
 
             if (returnDate < BorrowDate)
-                throw new Exception(
+                throw new ArgumentException(
                     "Return date cannot be before borrow date.");
 
             ReturnDate = returnDate;

@@ -322,5 +322,101 @@ namespace LibraryManagement.Tests
                 overdueBorrowing.Id,
                 overdueList[0].Id);
         }
+
+        // =====================================================
+        // BORROWING ENTITY VALIDATION
+        // =====================================================
+
+        [Fact]
+        public void Constructor_ThrowsException_WhenBookIdIsInvalid()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new Borrowing(0, DateTime.UtcNow, DateTime.UtcNow.AddDays(7)));
+        }
+
+        [Fact]
+        public void Constructor_ThrowsException_WhenDueDateIsBeforeBorrowDate()
+        {
+            var borrowDate = DateTime.UtcNow;
+
+            Assert.Throws<ArgumentException>(() =>
+                new Borrowing(1, borrowDate, borrowDate.AddDays(-1)));
+        }
+
+        [Fact]
+        public void Constructor_ThrowsException_WhenDueDateEqualsBorrowDate()
+        {
+            var borrowDate = DateTime.UtcNow;
+
+            Assert.Throws<ArgumentException>(() =>
+                new Borrowing(1, borrowDate, borrowDate));
+        }
+
+        [Fact]
+        public void Constructor_CreatesBorrowingSuccessfully()
+        {
+            var borrowDate = DateTime.UtcNow;
+            var dueDate = borrowDate.AddDays(7);
+
+            var borrowing = new Borrowing(1, borrowDate, dueDate);
+
+            Assert.Equal(1, borrowing.BookId);
+            Assert.Equal(borrowDate, borrowing.BorrowDate);
+            Assert.Equal(dueDate, borrowing.DueDate);
+            Assert.Null(borrowing.ReturnDate);
+        }
+
+        [Fact]
+        public void ReturnBook_ThrowsException_WhenReturnDateIsBeforeBorrowDate()
+        {
+            var borrowDate = DateTime.UtcNow;
+            var borrowing = new Borrowing(
+                1, borrowDate, borrowDate.AddDays(7));
+
+            Assert.Throws<ArgumentException>(() =>
+                borrowing.ReturnBook(borrowDate.AddDays(-1)));
+        }
+
+        [Fact]
+        public void ReturnBook_ThrowsException_WhenBookAlreadyReturned()
+        {
+            var borrowDate = DateTime.UtcNow;
+            var borrowing = new Borrowing(
+                1, borrowDate, borrowDate.AddDays(7));
+
+            borrowing.ReturnBook(borrowDate.AddDays(3));
+
+            Assert.Throws<InvalidOperationException>(() =>
+                borrowing.ReturnBook(borrowDate.AddDays(4)));
+        }
+
+        [Fact]
+        public void ReturnBook_AllowsLateReturn()
+        {
+            var borrowDate = DateTime.UtcNow;
+            var borrowing = new Borrowing(
+                1, borrowDate, borrowDate.AddDays(7));
+
+            var returnDate = borrowDate.AddDays(10);
+
+            borrowing.ReturnBook(returnDate);
+
+            Assert.Equal(returnDate, borrowing.ReturnDate);
+        }
+
+        [Fact]
+        public void ReturnBook_UpdatesReturnDateSuccessfully()
+        {
+            var borrowDate = DateTime.UtcNow;
+            var borrowing = new Borrowing(
+                1, borrowDate, borrowDate.AddDays(7));
+
+            var returnDate = borrowDate.AddDays(5);
+
+            borrowing.ReturnBook(returnDate);
+
+            Assert.Equal(returnDate, borrowing.ReturnDate);
+        }
+
     }
 }

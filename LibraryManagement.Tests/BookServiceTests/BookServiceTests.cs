@@ -545,5 +545,135 @@ namespace LibraryManagement.Tests.BookServiceTests
             Assert.All(result, book =>
                 Assert.Equal(category1.Id, book.CategoryId));
         }
+
+
+        // =====================================================
+        // BOOK ENTITY VALIDATION
+        // =====================================================
+
+        // Constructor Validation
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("   ")]
+        public void Constructor_ThrowsException_WhenTitleIsInvalid(string title)
+        {
+            Assert.Throws<ArgumentException>(() =>
+                new Book(title, "111111", 2008, 5, 1, 1));
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("   ")]
+        public void Constructor_ThrowsException_WhenISBNIsInvalid(string isbn)
+        {
+            Assert.Throws<ArgumentException>(() =>
+                new Book("Clean Code", isbn, 2008, 5, 1, 1));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        [InlineData(3000)]
+        public void Constructor_ThrowsException_WhenPublishedYearIsInvalid(int year)
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new Book("Clean Code", "111111", year, 5, 1, 1));
+        }
+
+        [Fact]
+        public void Constructor_ThrowsException_WhenQuantityIsNegative()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new Book("Clean Code", "111111", 2008, -1, 1, 1));
+        }
+
+        [Fact]
+        public void Constructor_AllowsZeroQuantity()
+        {
+            var book = new Book("Clean Code", "111111", 2008, 0, 1, 1);
+
+            Assert.Equal(0, book.Quantity);
+        }
+
+        [Fact]
+        public void Constructor_ThrowsException_WhenAuthorIdIsInvalid()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new Book("Clean Code", "111111", 2008, 5, 0, 1));
+        }
+
+        [Fact]
+        public void Constructor_ThrowsException_WhenCategoryIdIsInvalid()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                new Book("Clean Code", "111111", 2008, 5, 1, 0));
+        }
+
+        [Fact]
+        public void Constructor_TrimsTitleAndISBN()
+        {
+            var book = new Book("  Clean Code  ", "  111111  ", 2008, 5, 1, 1);
+
+            Assert.Equal("Clean Code", book.Title);
+            Assert.Equal("111111", book.ISBN);
+        }
+
+        // Update Validation
+
+        [Fact]
+        public void Update_ThrowsException_WhenTitleIsEmpty()
+        {
+            var book = new Book("Clean Code", "111111", 2008, 5, 1, 1);
+
+            Assert.Throws<ArgumentException>(() => book.Update(title: ""));
+        }
+
+        [Fact]
+        public void Update_ThrowsException_WhenISBNIsEmpty()
+        {
+            var book = new Book("Clean Code", "111111", 2008, 5, 1, 1);
+
+            Assert.Throws<ArgumentException>(() => book.Update(isbn: "   "));
+        }
+
+        [Fact]
+        public void Update_ThrowsException_WhenPublishedYearIsInvalid()
+        {
+            var book = new Book("Clean Code", "111111", 2008, 5, 1, 1);
+
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                book.Update(publishedYear: -1));
+        }
+
+        [Fact]
+        public void Update_ThrowsException_WhenAuthorIdIsInvalid()
+        {
+            var book = new Book("Clean Code", "111111", 2008, 5, 1, 1);
+
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                book.Update(authorId: 0));
+        }
+
+        [Fact]
+        public void Update_ThrowsException_WhenCategoryIdIsInvalid()
+        {
+            var book = new Book("Clean Code", "111111", 2008, 5, 1, 1);
+
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                book.Update(categoryId: -1));
+        }
+
+        [Fact]
+        public void Update_UpdatesBookSuccessfully()
+        {
+            var book = new Book("Clean Code", "111111", 2008, 5, 1, 1);
+
+            book.Update("Updated Title", "222222", 2020);
+
+            Assert.Equal("Updated Title", book.Title);
+            Assert.Equal("222222", book.ISBN);
+            Assert.Equal(2020, book.PublishedYear);
+        }
     }
 }

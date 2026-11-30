@@ -1,4 +1,5 @@
-﻿namespace LibraryManagement.Data.Entities
+﻿
+namespace LibraryManagement.Data.Entities
 {
     public class Book
     {
@@ -12,27 +13,33 @@
 
         public int Quantity { get; private set; }
 
-        //-----------------------------------------
         public int AuthorId { get; private set; }
 
         public Author Author { get; private set; } = null!;
 
         public int CategoryId { get; private set; }
+
         public Category Category { get; private set; } = null!;
 
-        public ICollection<Borrowing> Borrowings { get; private set; } = new HashSet<Borrowing>();
+        public ICollection<Borrowing> Borrowings { get; private set; }
+            = new HashSet<Borrowing>();
 
         private Book() { }
 
-        public Book(string title, string isbn, int publishedYear,
-            int quantity, int authorId, int categoryId)
+        public Book(
+            string title,
+            string isbn,
+            int publishedYear,
+            int quantity,
+            int authorId,
+            int categoryId)
         {
-            Title = title;
-            ISBN = isbn;
-            PublishedYear = publishedYear;
-            Quantity = quantity;
-            AuthorId = authorId;
-            CategoryId = categoryId;
+            SetTitle(title);
+            SetISBN(isbn);
+            SetPublishedYear(publishedYear);
+            SetQuantity(quantity);
+            SetAuthorId(authorId);
+            SetCategoryId(categoryId);
         }
 
         public void Update(
@@ -43,32 +50,91 @@
             int? categoryId = null)
         {
             if (title is not null)
-                Title = title;
+                SetTitle(title);
 
             if (isbn is not null)
-                ISBN = isbn;
+                SetISBN(isbn);
 
             if (publishedYear.HasValue)
-                PublishedYear = publishedYear.Value;
+                SetPublishedYear(publishedYear.Value);
 
             if (authorId.HasValue)
-                AuthorId = authorId.Value;
+                SetAuthorId(authorId.Value);
 
             if (categoryId.HasValue)
-                CategoryId = categoryId.Value;
+                SetCategoryId(categoryId.Value);
+        }
+
+        private void SetTitle(string title)
+        {
+            if (string.IsNullOrWhiteSpace(title))
+                throw new ArgumentException("Book title is required.");
+
+            Title = title.Trim();
+        }
+
+        private void SetISBN(string isbn)
+        {
+            if (string.IsNullOrWhiteSpace(isbn))
+                throw new ArgumentException("ISBN is required.");
+
+            ISBN = isbn.Trim();
+        }
+
+        private void SetPublishedYear(int publishedYear)
+        {
+            if (publishedYear <= 0 ||
+                publishedYear > DateTime.UtcNow.Year)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(publishedYear),
+                    "Published year must be a valid year.");
+            }
+
+            PublishedYear = publishedYear;
+        }
+
+        private void SetQuantity(int quantity)
+        {
+            if (quantity < 0)
+                throw new ArgumentOutOfRangeException(nameof(quantity),
+                    "Quantity cannot be negative.");
+
+            Quantity = quantity;
+        }
+
+        private void SetAuthorId(int authorId)
+        {
+            if (authorId <= 0)
+                throw new ArgumentOutOfRangeException(
+                    nameof(authorId),
+                    "Author ID must be greater than zero.");
+
+            AuthorId = authorId;
+        }
+
+        private void SetCategoryId(int categoryId)
+        {
+            if (categoryId <= 0)
+                throw new ArgumentOutOfRangeException(
+                    nameof(categoryId),
+                    "Category ID must be greater than zero.");
+
+            CategoryId = categoryId;
         }
 
         public void DecreaseQuantity()
         {
             if (Quantity <= 0)
-                throw new InvalidOperationException("Book is not available.");
+                throw new InvalidOperationException(
+                    "Book is not available.");
 
             Quantity--;
         }
+
         public void IncreaseQuantity()
         {
-            Quantity++;
+            Quantity = checked(Quantity + 1);
         }
     }
-
 }

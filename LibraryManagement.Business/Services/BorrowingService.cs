@@ -23,7 +23,9 @@ namespace LibraryManagement.Business.Services
             if (book == null)
                 throw new KeyNotFoundException("Book not found.");
 
-            if (dueDate <= DateTime.UtcNow)
+            DateTime now = DateTime.UtcNow;
+
+            if (dueDate <= now)
                 throw new ArgumentException(
                     "Due date must be in the future.");
 
@@ -31,7 +33,7 @@ namespace LibraryManagement.Business.Services
 
             var borrowing = new Borrowing(
                 bookId,
-                DateTime.UtcNow,
+                now,
                 dueDate);
 
             await _context.Borrowings.AddAsync(borrowing);
@@ -46,11 +48,8 @@ namespace LibraryManagement.Business.Services
                 .FirstOrDefaultAsync(b => b.Id == borrowingId);
 
             if (borrowing == null)
-                throw new KeyNotFoundException("Borrowing record not found.");
-
-            if (borrowing.ReturnDate.HasValue)
-                throw new InvalidOperationException(
-                    "This book has already been returned.");
+                throw new KeyNotFoundException(
+                    "Borrowing record not found.");
 
             borrowing.ReturnBook(DateTime.UtcNow);
 

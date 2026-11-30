@@ -190,7 +190,7 @@ namespace LibraryManagement.Tests.CategoryServiceTests
         }
 
         [Fact]
-        public async Task UpdateCategoryAsync_ThrowsException_WhenCategoryDoesNotExist()
+        public async Task UpdateCategoryAsync_ThrowsKeyNotFoundException_WhenCategoryDoesNotExist()
         {
             // Arrange
             await using var context = CreateContext();
@@ -198,7 +198,7 @@ namespace LibraryManagement.Tests.CategoryServiceTests
             var categoryService = new CategoryService(context);
 
             // Act & Assert
-            await Assert.ThrowsAsync<Exception>(
+            await Assert.ThrowsAsync<KeyNotFoundException>(
                 () => categoryService.UpdateCategoryAsync(
                     999,
                     "Updated Category",
@@ -227,7 +227,7 @@ namespace LibraryManagement.Tests.CategoryServiceTests
         }
 
         [Fact]
-        public async Task DeleteCategoryAsync_ThrowsException_WhenCategoryDoesNotExist()
+        public async Task DeleteCategoryAsync_ThrowsKeyNotFoundException_WhenCategoryDoesNotExist()
         {
             // Arrange
             await using var context = CreateContext();
@@ -235,12 +235,12 @@ namespace LibraryManagement.Tests.CategoryServiceTests
             var categoryService = new CategoryService(context);
 
             // Act & Assert
-            await Assert.ThrowsAsync<Exception>(
+            await Assert.ThrowsAsync<KeyNotFoundException>(
                 () => categoryService.DeleteCategoryAsync(999));
         }
 
         [Fact]
-        public async Task DeleteCategoryAsync_ThrowsException_WhenCategoryHasBooks()
+        public async Task DeleteCategoryAsync_ThrowsInvalidOperationException_WhenCategoryHasBooks()
         {
             // Arrange
             await using var context = CreateContext();
@@ -253,7 +253,7 @@ namespace LibraryManagement.Tests.CategoryServiceTests
             var categoryService = new CategoryService(context);
 
             // Act & Assert
-            await Assert.ThrowsAsync<Exception>(
+            await Assert.ThrowsAsync<InvalidOperationException>(
                 () => categoryService.DeleteCategoryAsync(category.Id));
 
             // Verify that the category still exists
@@ -313,6 +313,70 @@ namespace LibraryManagement.Tests.CategoryServiceTests
 
             // Assert
             Assert.Null(result);
+        }
+
+        // =====================================================
+        // CATEGORY ENTITY VALIDATION
+        // =====================================================
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("   ")]
+        public void Constructor_ThrowsException_WhenNameIsInvalid(string name)
+        {
+            Assert.Throws<ArgumentException>(() =>
+                new Category(name, "Programming books"));
+        }
+
+        [Fact]
+        public void Constructor_TrimsNameAndDescription()
+        {
+            var category = new Category(
+                "  Programming  ",
+                "  Programming books  ");
+
+            Assert.Equal("Programming", category.Name);
+            Assert.Equal("Programming books", category.Description);
+        }
+
+        [Fact]
+        public void Constructor_AllowsEmptyDescription()
+        {
+            var category = new Category("Programming");
+
+            Assert.Equal(string.Empty, category.Description);
+        }
+
+        [Fact]
+        public void Update_ThrowsException_WhenNameIsInvalid()
+        {
+            var category = new Category("Programming", "Programming books");
+
+            Assert.Throws<ArgumentException>(() =>
+                category.Update(name: "   "));
+        }
+
+        [Fact]
+        public void Update_UpdatesCategorySuccessfully()
+        {
+            var category = new Category("Programming", "Programming books");
+
+            category.Update(
+                name: "Databases",
+                description: "Database books");
+
+            Assert.Equal("Databases", category.Name);
+            Assert.Equal("Database books", category.Description);
+        }
+
+        [Fact]
+        public void Update_AllowsEmptyDescription()
+        {
+            var category = new Category("Programming", "Programming books");
+
+            category.Update(description: "");
+
+            Assert.Equal(string.Empty, category.Description);
         }
     }
 }

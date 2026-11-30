@@ -44,7 +44,7 @@ namespace LibraryManagement.Business.Services
             var category = await _context.Categories.FindAsync(id);
 
             if (category == null)
-                throw new Exception("Category not found.");
+                throw new KeyNotFoundException("Category not found.");
 
             category.Update(name, description);
 
@@ -56,13 +56,13 @@ namespace LibraryManagement.Business.Services
             var category = await _context.Categories.FindAsync(id);
 
             if (category == null)
-                throw new Exception("Category not found.");
+                throw new KeyNotFoundException("Category not found.");
 
             bool hasBooks = await _context.Books
                 .AnyAsync(b => b.CategoryId == id);
 
             if (hasBooks)
-                throw new Exception(
+                throw new InvalidOperationException(
                     "Cannot delete a category that has associated books.");
 
             _context.Categories.Remove(category);

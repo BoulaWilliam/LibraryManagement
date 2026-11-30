@@ -190,7 +190,7 @@ namespace LibraryManagement.Tests.AuthorServiceTests
         }
 
         [Fact]
-        public async Task UpdateAuthorAsync_ThrowsException_WhenAuthorDoesNotExist()
+        public async Task UpdateAuthorAsync_ThrowsKeyNotFoundException_WhenAuthorDoesNotExist()
         {
             // Arrange
             await using var context = CreateContext();
@@ -198,7 +198,7 @@ namespace LibraryManagement.Tests.AuthorServiceTests
             var authorService = new AuthorService(context);
 
             // Act & Assert
-            await Assert.ThrowsAsync<Exception>(
+            await Assert.ThrowsAsync<KeyNotFoundException>(
                 () => authorService.UpdateAuthorAsync(
                     999,
                     "Updated Name",
@@ -227,7 +227,7 @@ namespace LibraryManagement.Tests.AuthorServiceTests
         }
 
         [Fact]
-        public async Task DeleteAuthorAsync_ThrowsException_WhenAuthorDoesNotExist()
+        public async Task DeleteAuthorAsync_ThrowsKeyNotFoundException_WhenAuthorDoesNotExist()
         {
             // Arrange
             await using var context = CreateContext();
@@ -235,12 +235,12 @@ namespace LibraryManagement.Tests.AuthorServiceTests
             var authorService = new AuthorService(context);
 
             // Act & Assert
-            await Assert.ThrowsAsync<Exception>(
+            await Assert.ThrowsAsync<KeyNotFoundException>(
                 () => authorService.DeleteAuthorAsync(999));
         }
 
         [Fact]
-        public async Task DeleteAuthorAsync_ThrowsException_WhenAuthorHasBooks()
+        public async Task DeleteAuthorAsync_ThrowsInvalidOperationException_WhenAuthorHasBooks()
         {
             // Arrange
             await using var context = CreateContext();
@@ -253,7 +253,7 @@ namespace LibraryManagement.Tests.AuthorServiceTests
             var authorService = new AuthorService(context);
 
             // Act & Assert
-            await Assert.ThrowsAsync<Exception>(
+            await Assert.ThrowsAsync<InvalidOperationException>(
                 () => authorService.DeleteAuthorAsync(author.Id));
 
             // Verify that the author still exists
@@ -313,6 +313,76 @@ namespace LibraryManagement.Tests.AuthorServiceTests
 
             // Assert
             Assert.Null(result);
+        }
+
+        // =====================================================
+        // AUTHOR ENTITY VALIDATION
+        // =====================================================
+
+        [Theory]
+        [InlineData("")]
+        [InlineData("   ")]
+        public void Constructor_ThrowsException_WhenNameIsInvalid(string name)
+        {
+            Assert.Throws<ArgumentException>(() =>
+                new Author(name, "Software engineer"));
+        }
+
+        [Fact]
+        public void Constructor_TrimsNameAndBiography()
+        {
+            var author = new Author(
+                "  Robert Martin  ",
+                "  Software engineer  ");
+
+            Assert.Equal("Robert Martin", author.Name);
+            Assert.Equal("Software engineer", author.Biography);
+        }
+
+        [Fact]
+        public void Constructor_AllowsEmptyBiography()
+        {
+            var author = new Author("Robert Martin");
+
+            Assert.Equal(string.Empty, author.Biography);
+        }
+
+        [Fact]
+        public void Update_ThrowsException_WhenNameIsInvalid()
+        {
+            var author = new Author(
+                "Robert Martin",
+                "Software engineer");
+
+            Assert.Throws<ArgumentException>(() =>
+                author.Update(name: "   "));
+        }
+
+        [Fact]
+        public void Update_UpdatesAuthorSuccessfully()
+        {
+            var author = new Author(
+                "Robert Martin",
+                "Software engineer");
+
+            author.Update(
+                name: "Martin Fowler",
+                biography: "Software developer");
+
+            Assert.Equal("Martin Fowler", author.Name);
+            Assert.Equal("Software developer", author.Biography);
+        }
+
+        [Fact]
+        public void Update_AllowsEmptyBiography()
+        {
+            var author = new Author(
+                "Robert Martin",
+                "Software engineer");
+
+            author.Update(biography: "");
+
+            Assert.Equal(string.Empty, author.Biography);
         }
     }
 }
